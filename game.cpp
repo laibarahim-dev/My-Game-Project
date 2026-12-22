@@ -64,3 +64,51 @@ int  gState = MENU;
 int  taxiR = 0, taxiC = 0;
 int  taxiColor = YELLOW;
 string playerName = "";
+int  money = 0;
+int  lives = 3;
+int  timeLeft = 120;           // seconds
+int  tickCount = 0;
+
+// carrying a passenger?
+bool carrying = false;
+int  destR = 0, destC = 0;     // destination of the passenger being carried
+int  pickR = 0, pickC = 0;     // where passenger was picked (for fare)
+
+// other cars
+int  carR[MAXCARS], carC[MAXCARS];
+int  carCol[MAXCARS];
+
+// obstacles (trees)
+int  obsR[MAXOBS], obsC[MAXOBS];
+int  numObs = 0;
+
+// passengers waiting
+int  pasR[MAXPASS], pasC[MAXPASS];
+bool pasAlive[MAXPASS];
+
+// leaderboard (size 5, sorted high -> low)
+string hsName[5];
+int    hsScore[5];
+int    hsCount = 0;
+
+string message = "";           // short message shown on the side panel
+int    msgTimer = 0;
+
+// ============================================================
+//  Helper functions
+// ============================================================
+void SetCanvasSize(int width, int height) {
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0, width, 0, height, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+}
+
+// cell -> pixel (bottom-left corner of the cell)
+int cellX(int c) { return BX + c * CS; }
+int cellY(int r) { return BY + (N - 1 - r) * CS; }
+
+bool inBoard(int r, int c) { return r >= 0 && r < N && c >= 0 && c < N; }
+
+void showMsg(string m) { message = m; msgTimer = 20; }
