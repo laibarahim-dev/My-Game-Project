@@ -112,3 +112,46 @@ int cellY(int r) { return BY + (N - 1 - r) * CS; }
 bool inBoard(int r, int c) { return r >= 0 && r < N && c >= 0 && c < N; }
 
 void showMsg(string m) { message = m; msgTimer = 20; }
+// ---------------- leaderboard file handling ----------------
+void loadScores() {
+    hsCount = 0;
+    ifstream fin("highscores.txt");
+    if (!fin) return;                         // first time: file doesn't exist -> empty
+    string nm; int sc;
+    while (hsCount < 5 && fin >> nm >> sc) {
+        hsName[hsCount] = nm;
+        hsScore[hsCount] = sc;
+        hsCount++;
+    }
+    fin.close();
+}
+
+void saveScores() {
+    ofstream fout("highscores.txt");
+    for (int i = 0; i < hsCount; i++)
+        fout << hsName[i] << " " << hsScore[i] << endl;
+    fout.close();
+}
+
+// insert current score; lowest is dropped if the list is full
+void updateScores() {
+    int pos = hsCount;
+    for (int i = 0; i < hsCount; i++)
+        if (money > hsScore[i]) { pos = i; break; }
+    if (pos >= 5) return;                     // not good enough
+    int last = (hsCount < 5) ? hsCount : 4;
+    for (int i = last; i > pos; i--) {
+        hsName[i] = hsName[i - 1];
+        hsScore[i] = hsScore[i - 1];
+    }
+    hsName[pos] = playerName;
+    hsScore[pos] = money;
+    if (hsCount < 5) hsCount++;
+    saveScores();
+}
+
+// ---------------- occupancy checks ----------------
+bool obstacleAt(int r, int c) {
+    for (int i = 0; i < numObs; i++) if (obsR[i] == r && obsC[i] == c) return true;
+    return false;
+}
