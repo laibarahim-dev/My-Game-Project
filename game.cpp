@@ -230,3 +230,32 @@ void startGame() {
 
     for (int i = 0; i < MAXCARS; i++) { carR[i] = -1; carC[i] = -1; }
     for (int i = 0; i < MAXPASS; i++) pasAlive[i] = false;
+// obstacles: only keep a tree if the roads stay connected
+    int tries = 0;
+    while (numObs < 6 && tries < 500) {
+        tries++;
+        int r, c;
+        randomFreeCell(r, c);
+        obsR[numObs] = r; obsC[numObs] = c; numObs++;
+        if (!roadsConnected()) numObs--;       // undo
+    }
+    // other cars (green / blue / ...)
+    int cc[MAXCARS] = {GREEN, BLUE, DARK_ORCHID, ORANGE};
+        for (int i = 0; i < MAXCARS; i++) {
+        int r, c;
+        randomFreeCell(r, c);
+        carR[i] = r; carC[i] = c;
+        carCol[i] = cc[i];
+    }
+    // 3 to 5 passengers
+    int want = GetRandInRange(MINPASS, MAXPASS + 1);
+    for (int i = 0; i < want; i++) spawnPassenger();
+
+    gState = PLAYING;
+}
+
+void endGame() {
+    updateScores();
+    gState = GAMEOVER;
+}
+
