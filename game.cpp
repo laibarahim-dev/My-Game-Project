@@ -154,4 +154,79 @@ void updateScores() {
 bool obstacleAt(int r, int c) {
     for (int i = 0; i < numObs; i++) if (obsR[i] == r && obsC[i] == c) return true;
     return false;
+}int carAt(int r, int c) {
+    for (int i = 0; i < MAXCARS; i++) if (carR[i] == r && carC[i] == c) return i;
+    return -1;
 }
+int passengerAt(int r, int c) {
+    for (int i = 0; i < MAXPASS; i++) if (pasAlive[i] && pasR[i] == r && pasC[i] == c) return i;
+    return -1;
+}
+bool cellFree(int r, int c) {   // free for placing something new
+    if (!inBoard(r, c) || building[r][c]) return false;
+    if (r == taxiR && c == taxiC) return false;
+    if (obstacleAt(r, c) || carAt(r, c) >= 0 || passengerAt(r, c) >= 0) return false;
+    if (carrying && r == destR && c == destC) return false;
+    return true;
+}
+
+// do all free road cells stay connected? (used so obstacles never seal off the map)
+bool roadsConnected() {
+    bool seen[N][N];
+    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) seen[i][j] = false;
+    int qr[N * N], qc[N * N], head = 0, tail = 0, total = 0;
+    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++)
+        if (!building[i][j] && !obstacleAt(i, j)) total++;
+    if (building[0][0] || obstacleAt(0, 0)) return false;
+    qr[tail] = 0; qc[tail] = 0; tail++; seen[0][0] = true;
+    int dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1}, cnt = 0;
+    while (head < tail) {
+        int r = qr[head], c = qc[head]; head++; cnt++;
+        for (int d = 0; d < 4; d++) {
+            int a = r + dr[d], b = c + dc[d];
+            if (inBoard(a, b) && !seen[a][b] && !building[a][b] && !obstacleAt(a, b)) {
+                seen[a][b] = true; qr[tail] = a; qc[tail] = b; tail++;
+            }
+        }
+    }
+    return cnt == total;
+}
+
+// random free road cell (not too close to the taxi start)
+void randomFreeCell(int &r, int &c) {
+    do {
+        r = GetRandInRange(0, N);
+        c = GetRandInRange(0, N);
+    } while (!cellFree(r, c) || (r < 3 && c < 3));
+}
+
+void spawnPassenger() {
+    for (int i = 0; i < MAXPASS; i++) {
+        if (!pasAlive[i]) {
+            randomFreeCell(pasR[i], pasC[i]);
+            pasAlive[i] = true;
+            return;
+        }
+    }
+}
+int countPassengers() {
+    int n = 0;
+    for (int i = 0; i < MAXPASS; i++) if (pasAlive[i]) n++;
+    return n;
+}
+
+// ============================================================
+//  Start a new game
+// ============================================================
+void startGame() {
+    for (int r = 0; r < N; r++)
+        for (int c = 0; c < N; c++)
+            building[r][c] = (layout[r][c] == '#');
+
+    taxiR = 0; taxiC = 0;
+    money = 0; lives = 3; timeLeft = 120; tickCount = 0;
+    carrying = false; message = ""; msgTimer = 0;
+    numObs = 0;
+
+    for (int i = 0; i < MAXCARS; i++) { carR[i] = -1; carC[i] = -1; }
+    for (int i = 0; i < MAXPASS; i++) pasAlive[i] = false;
