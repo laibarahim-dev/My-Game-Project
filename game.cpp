@@ -258,4 +258,45 @@ void endGame() {
     updateScores();
     gState = GAMEOVER;
 }
+// ============================================================
+//  Gameplay logic
+// ============================================================
+void moveTaxi(int dr, int dc) {
+    int nr = taxiR + dr, nc = taxiC + dc;
+    if (!inBoard(nr, nc) || building[nr][nc]) return;      // wall / building
+    if (obstacleAt(nr, nc)) { showMsg("Tree in the way!"); return; }
+
+    if (carAt(nr, nc) >= 0) {                              // crashed into a car
+        lives--;
+        money -= 5; if (money < 0) money = 0;
+        showMsg("Crash! -5$  -1 life");
+        if (lives <= 0) endGame();
+        return;
+    }
+
+    taxiR = nr; taxiC = nc;
+
+    // pick up a passenger
+    int p = passengerAt(taxiR, taxiC);
+    if (p >= 0 && !carrying) {
+        pasAlive[p] = false;
+        pickR = taxiR; pickC = taxiC;
+        int dr2, dc2;
+        do { randomFreeCell(dr2, dc2); } while (dr2 == pickR && dc2 == pickC);
+        destR = dr2; destC = dc2;
+        carrying = true;
+        showMsg("Passenger picked up!");
+        if (countPassengers() < MINPASS) spawnPassenger();
+    }
+    // drop off
+    else if (carrying && taxiR == destR && taxiC == destC) {
+        int dist = ABS(destR - pickR) + ABS(destC - pickC);
+        int fare = 10 + dist * 2;
+        money += fare;
+        carrying = false;
+        showMsg("Dropped off! +" + Num2Str(fare) + "$");
+        while (countPassengers() < MINPASS) spawnPassenger();
+        if (GetRandInRange(0, 2) == 0 && countPassengers() < MAXPASS) spawnPassenger();
+    }
+}
 
