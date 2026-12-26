@@ -338,3 +338,82 @@ void drawOtherCar(int r, int c, int col) {
     DrawRectangle(x + 8, y + 5, 4, 4, colors[BLACK]);
     DrawRectangle(x + CS - 12, y + 5, 4, 4, colors[BLACK]);
 }
+void drawTree(int r, int c) {
+    int x = cellX(c), y = cellY(r);
+    DrawRectangle(x + 17, y + 3, 6, 15, colors[SADDLE_BROWN]);
+    DrawCircle(x + 20, y + 24, 12, colors[FOREST_GREEN]);
+}
+void drawPassenger(int r, int c) {
+    int x = cellX(c), y = cellY(r);
+    DrawCircle(x + 20, y + 32, 4, colors[BLACK]);                      // head
+    DrawLine(x + 20, y + 28, x + 20, y + 14, 3, colors[BLACK]);        // body
+    DrawLine(x + 12, y + 22, x + 28, y + 22, 3, colors[BLACK]);        // arms
+    DrawLine(x + 20, y + 14, x + 13, y + 5, 3, colors[BLACK]);         // legs
+    DrawLine(x + 20, y + 14, x + 27, y + 5, 3, colors[BLACK]);
+}
+void drawDestination(int r, int c) {
+    int x = cellX(c), y = cellY(r);
+    DrawRectangle(x + 4, y + 4, CS - 8, CS - 8, colors[LIGHT_GREEN]);
+    DrawString(x + 12, y + 13, "D", colors[DARK_GREEN]);
+}
+
+void drawBoard() {
+    for (int r = 0; r < N; r++) {
+        for (int c = 0; c < N; c++) {
+            int x = cellX(c), y = cellY(r);
+            if (building[r][c]) {
+                DrawRectangle(x, y, CS, CS, colors[BLACK]);
+                DrawRectangle(x + 8, y + 8, 6, 6, colors[DIM_GRAY]);     // little windows
+                DrawRectangle(x + 24, y + 24, 6, 6, colors[DIM_GRAY]);
+            } else {
+                DrawRectangle(x, y, CS, CS, colors[WHITE]);
+            }
+        }
+    }
+    // grid lines
+    for (int i = 0; i <= N; i++) {
+        DrawLine(BX + i * CS, BY, BX + i * CS, BY + N * CS, 1, colors[GRAY]);
+        DrawLine(BX, BY + i * CS, BX + N * CS, BY + i * CS, 1, colors[GRAY]);
+    }
+}
+
+void drawPanel() {
+    int px = BX + N * CS + 20;
+    DrawString(px, 790, "RUSH HOUR", colors[GOLD]);
+    DrawString(px, 750, "Player: " + playerName, colors[WHITE]);
+    DrawString(px, 715, "Money : $" + Num2Str(money), colors[LIME_GREEN]);
+    DrawString(px, 680, "Lives : " + Num2Str(lives), colors[TOMATO]);
+    DrawString(px, 645, "Time  : " + Num2Str(timeLeft) + "s", colors[SKY_BLUE]);
+    DrawString(px, 600, carrying ? "Carrying passenger" : "Pick up a passenger", colors[YELLOW]);
+    if (carrying) DrawString(px, 575, "Go to the green D", colors[LIGHT_GREEN]);
+    if (msgTimer > 0) DrawString(px, 520, message, colors[ORANGE]);
+    DrawString(px, 100, "Arrow keys: drive", colors[LIGHT_GRAY]);
+    DrawString(px, 75,  "Esc: back to menu", colors[LIGHT_GRAY]);
+}
+
+void drawPlaying() {
+    drawBoard();
+    if (carrying) drawDestination(destR, destC);
+    for (int i = 0; i < numObs; i++) drawTree(obsR[i], obsC[i]);
+    for (int i = 0; i < MAXPASS; i++) if (pasAlive[i]) drawPassenger(pasR[i], pasC[i]);
+    for (int i = 0; i < MAXCARS; i++) drawOtherCar(carR[i], carC[i], carCol[i]);
+    drawTaxi(taxiR, taxiC);
+    drawPanel();
+}
+
+void drawMenu() {
+    DrawString(430, 650, "RUSH HOUR", colors[GOLD]);
+    DrawRoundRect(480, 570, 60, 40, colors[YELLOW], 8);
+    DrawString(380, 480, "1.  Play Game", colors[WHITE]);
+    DrawString(380, 440, "2.  View Leader-board", colors[WHITE]);
+    DrawString(380, 400, "Esc.  Exit", colors[WHITE]);
+}
+
+void drawBoardScreen() {
+    DrawString(400, 700, "LEADER-BOARD (Top 5)", colors[GOLD]);
+    if (hsCount == 0) DrawString(430, 600, "No scores yet", colors[WHITE]);
+    for (int i = 0; i < hsCount; i++)
+        DrawString(380, 620 - i * 40, Num2Str(i + 1) + ".  " + hsName[i] + "   -   $" + Num2Str(hsScore[i]), colors[WHITE]);
+    DrawString(380, 300, "Press any key to go back", colors[LIGHT_GRAY]);
+}
+
