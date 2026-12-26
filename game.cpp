@@ -416,4 +416,48 @@ void drawBoardScreen() {
         DrawString(380, 620 - i * 40, Num2Str(i + 1) + ".  " + hsName[i] + "   -   $" + Num2Str(hsScore[i]), colors[WHITE]);
     DrawString(380, 300, "Press any key to go back", colors[LIGHT_GRAY]);
 }
+void drawColorSelect() {
+    DrawString(380, 650, "Choose your taxi color", colors[GOLD]);
+    DrawString(380, 560, "1.  Yellow taxi", colors[YELLOW]);
+    DrawString(380, 520, "2.  Red taxi", colors[RED]);
+    DrawString(380, 480, "3.  Random", colors[WHITE]);
+}
+
+void drawNameEntry() {
+    DrawString(380, 600, "Enter your name and press Enter:", colors[GOLD]);
+    DrawString(380, 540, playerName + "_", colors[WHITE]);
+}
+
+void drawGameOver() {
+    DrawString(430, 650, "GAME OVER", colors[RED]);
+    DrawString(400, 580, playerName + ", you earned $" + Num2Str(money), colors[WHITE]);
+    DrawString(380, 500, "Press Enter to go to the menu", colors[LIGHT_GRAY]);
+}
+
+void GameDisplay() {
+    glClearColor(0.05, 0.05, 0.1, 1.0);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    if      (gState == MENU)     drawMenu();
+    else if (gState == BOARD)    drawBoardScreen();
+    else if (gState == COLORSEL) drawColorSelect();
+    else if (gState == NAMEIN)   drawNameEntry();
+    else if (gState == PLAYING)  drawPlaying();
+    else if (gState == GAMEOVER) drawGameOver();
+
+    glutSwapBuffers();
+}
+
+// ============================================================
+//  Input
+// ============================================================
+void NonPrintableKeys(int key, int x, int y) {
+    if (gState == PLAYING) {
+        if      (key == GLUT_KEY_LEFT)  moveTaxi(0, -1);
+        else if (key == GLUT_KEY_RIGHT) moveTaxi(0, 1);
+        else if (key == GLUT_KEY_UP)    moveTaxi(-1, 0);
+        else if (key == GLUT_KEY_DOWN)  moveTaxi(1, 0);
+    }
+    glutPostRedisplay();
+}
 
