@@ -299,4 +299,42 @@ void moveTaxi(int dr, int dc) {
         if (GetRandInRange(0, 2) == 0 && countPassengers() < MAXPASS) spawnPassenger();
     }
 }
+// other cars wander randomly along the roads
+void moveOtherCars() {
+    int dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
+    for (int i = 0; i < MAXCARS; i++) {
+        for (int t = 0; t < 4; t++) {
+            int d = GetRandInRange(0, 4);
+            int nr = carR[i] + dr[d], nc = carC[i] + dc[d];
+            if (!inBoard(nr, nc) || building[nr][nc]) continue;
+            if (obstacleAt(nr, nc) || carAt(nr, nc) >= 0 || passengerAt(nr, nc) >= 0) continue;
+            if (nr == taxiR && nc == taxiC) {              // car hit the taxi
+                lives--;
+                money -= 5; if (money < 0) money = 0;
+                showMsg("Hit by a car! -5$  -1 life");
+                if (lives <= 0) { endGame(); return; }
+                continue;
+            }
+            carR[i] = nr; carC[i] = nc;
+            break;
+        }
+    }
+}
 
+// ============================================================
+//  Drawing
+// ============================================================
+void drawTaxi(int r, int c) {
+    int x = cellX(c), y = cellY(r);
+    DrawRoundRect(x + 6, y + 3, CS - 12, CS - 6, colors[taxiColor], 6);
+    DrawRectangle(x + 10, y + 12, CS - 20, 8, colors[BLACK]);          // windshield
+    DrawRectangle(x + 8, y + 5, 4, 4, colors[BLACK]);                  // wheels
+    DrawRectangle(x + CS - 12, y + 5, 4, 4, colors[BLACK]);
+}
+void drawOtherCar(int r, int c, int col) {
+    int x = cellX(c), y = cellY(r);
+    DrawRoundRect(x + 6, y + 3, CS - 12, CS - 6, colors[col], 6);
+    DrawRectangle(x + 10, y + 22, CS - 20, 7, colors[LIGHT_CYAN]);
+    DrawRectangle(x + 8, y + 5, 4, 4, colors[BLACK]);
+    DrawRectangle(x + CS - 12, y + 5, 4, 4, colors[BLACK]);
+}
