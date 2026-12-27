@@ -460,4 +460,44 @@ void NonPrintableKeys(int key, int x, int y) {
     }
     glutPostRedisplay();
 }
-
+void PrintableKeys(unsigned char key, int x, int y) {
+    if (gState == MENU) {
+        if (key == '1') gState = COLORSEL;
+        else if (key == '2') { loadScores(); gState = BOARD; }
+        else if (key == 27) exit(0);
+    }
+    else if (gState == BOARD) {
+        gState = MENU;
+    }
+    else if (gState == COLORSEL) {
+        if (key == '1') { taxiColor = YELLOW; playerName = ""; gState = NAMEIN; }
+        else if (key == '2') { taxiColor = RED; playerName = ""; gState = NAMEIN; }
+        else if (key == '3') {
+            taxiColor = (GetRandInRange(0, 2) == 0) ? YELLOW : RED;
+            playerName = ""; gState = NAMEIN;
+        }
+        else if (key == 27) gState = MENU;
+    }
+    else if (gState == NAMEIN) {
+        if (key == 13 && playerName.length() > 0) { loadScores(); startGame(); }
+        else if (key == 8 && playerName.length() > 0) playerName.erase(playerName.length() - 1);
+        else if (key == 27) gState = MENU;
+        else if (key > 32 && key < 127 && playerName.length() < 12) playerName += (char)key;
+        // (spaces are skipped because the file stores "name score" pairs)
+    }
+    else if (gState == PLAYING) {
+        if (key == 27) endGame();       // quit early: score is still saved
+    }
+    else if (gState == GAMEOVER) {
+        if (key == 13 || key == 27) gState = MENU;
+    }
+    glutPostRedisplay();
+}
+void Timer(int unused) {
+    if (gState == PLAYING) {
+        tickCount++;
+        if (tickCount % 4 == 0)  moveOtherCars();      // cars move every 0.4 s
+        if (gState == PLAYING && tickCount % 10 == 0) {   // 1 second passed
+            timeLeft--;
+            if (timeLeft <= 0) endGame();
+        }
