@@ -501,3 +501,38 @@ void Timer(int unused) {
             timeLeft--;
             if (timeLeft <= 0) endGame();
         }
+                if (msgTimer > 0) msgTimer--;
+    }
+    glutTimerFunc(100, Timer, 0);
+    glutPostRedisplay();
+}
+
+void MouseMoved(int x, int y) { glutPostRedisplay(); }
+void MousePressedAndMoved(int x, int y) { glutPostRedisplay(); }
+void MouseClicked(int button, int state, int x, int y) { glutPostRedisplay(); }
+
+int main(int argc, char* argv[]) {
+    int windowWidth  = 1020;
+    int windowHeight = 840;
+
+    InitRandomizer();
+    loadScores();
+
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitWindowPosition(50, 50);
+    glutInitWindowSize(windowWidth, windowHeight);
+    glutCreateWindow("Rush Hour - Department of Computing");
+    SetCanvasSize(windowWidth, windowHeight);
+
+    glutDisplayFunc(GameDisplay);
+    glutSpecialFunc(NonPrintableKeys);
+    glutKeyboardFunc(PrintableKeys);
+    glutMouseFunc(MouseClicked);
+    glutPassiveMotionFunc(MouseMoved);
+    glutMotionFunc(MousePressedAndMoved);
+    glutTimerFunc(100, Timer, 0);
+
+    glutMainLoop();
+    return 0;
+}
